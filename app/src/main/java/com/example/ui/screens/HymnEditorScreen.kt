@@ -83,7 +83,7 @@ fun HymnEditorScreen(
     var title by remember { mutableStateOf("") }
     var englishSubtitle by remember { mutableStateOf("") }
     var tuneOrKey by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(HymnCategory.HYMDAIH) }
+    var selectedCategory by remember { mutableStateOf(HymnCategory.KHRISTIAN_LUZAAM) }
     var versesText by remember { mutableStateOf("") }
     var chorusText by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }

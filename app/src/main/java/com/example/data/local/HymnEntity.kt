@@ -2,6 +2,7 @@ package com.example.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.example.data.model.HymnCategory
 
 @Entity(tableName = "hymns")
 data class HymnEntity(
@@ -10,15 +11,21 @@ data class HymnEntity(
     val title: String,
     val englishSubtitle: String,
     val categoryId: String,
+    val categoriesCsv: String = categoryId,
     val versesText: String,
     val chorusText: String,
-    val tuneOrKey: String = "Traditional Tune",
+    val tuneOrKey: String = "Ngai Lujam",
     val isFavorite: Boolean = false,
     val isInSetlist: Boolean = false,
     val setlistOrder: Int = 0,
     val lastOpenedAt: Long = 0L,
     val isUserCustom: Boolean = false
 ) {
+    fun belongsToCategory(category: HymnCategory): Boolean {
+        if (categoryId == category.id) return true
+        return categoriesCsv.split(",").any { it.trim() == category.id }
+    }
+
     fun parsedVerses(): List<String> =
         versesText
             .split("\n\n")

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,12 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.Church
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.VolunteerActivism
-import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,20 +38,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.local.HymnEntity
 import com.example.data.model.HymnCategory
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IndexScreen(
     allHymns: List<HymnEntity>,
     onSelectCategoryAndBrowse: (HymnCategory) -> Unit,
+    onSelectLetterAndBrowse: (String) -> Unit,
     onOpenHymn: (Int) -> Unit,
     onOpenSupport: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val groupedCounts = remember(allHymns) {
-        allHymns.groupingBy { it.categoryId }.eachCount()
+        HymnCategory.entries.associate { category ->
+            category.id to allHymns.count { it.belongsToCategory(category) }
+        }
+    }
+
+    val letterCounts = remember(allHymns) {
+        allHymns
+            .mapNotNull { hymn ->
+                hymn.title.trimStart().firstOrNull()?.uppercaseChar()?.let { ch ->
+                    if (ch.isLetter()) ch.toString() else null
+                }
+            }
+            .groupingBy { it }
+            .eachCount()
+            .toSortedMap()
     }
 
     Box(
@@ -62,7 +79,8 @@ fun IndexScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 760.dp),
+                .widthIn(max = 760.dp)
+                .testTag("index_lazy_list"),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -75,7 +93,7 @@ fun IndexScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Browse Rongmei Christian Lujam by worship theme and church season.",
+                        text = "Browse Khristian Ngai Lujam by the 4 hymnal categories and A–Z letter index.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -85,7 +103,10 @@ fun IndexScreen(
             items(HymnCategory.entries, key = { it.id }) { category ->
                 val count = groupedCounts[category.id] ?: 0
                 val sampleHymns = remember(allHymns, category) {
-                    allHymns.filter { it.categoryId == category.id }.take(3)
+                    allHymns
+                        .filter { it.belongsToCategory(category) }
+                        .sortedBy { it.title.lowercase() }
+                        .take(3)
                 }
 
                 Surface(
@@ -160,13 +181,77 @@ fun IndexScreen(
                                             text = "No. ${hymn.number}",
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.width(56.dp)
+                                            modifier = Modifier.width(60.dp)
                                         )
                                         Text(
                                             text = hymn.title,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (letterCounts.isNotEmpty()) {
+                item(key = "az_index_card") {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("index_az_card"),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = "Khristian Ngai Lujam (A–Z)",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Jump directly to Lujam starting with any letter",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                letterCounts.forEach { (letter, count) ->
+                                    Surface(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable { onSelectLetterAndBrowse(letter) }
+                                            .testTag("index_letter_$letter"),
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = letter,
+                                                style = MaterialTheme.typography.labelLarge.copy(
+                                                    fontWeight = FontWeight.Bold
+                                                ),
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                            Text(
+                                                text = "($count)",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -232,11 +317,8 @@ fun IndexScreen(
 }
 
 private fun categoryIcon(category: HymnCategory): ImageVector = when (category) {
-    HymnCategory.HYMDAIH -> Icons.Filled.AutoAwesome
-    HymnCategory.KALVARI -> Icons.Filled.Church
-    HymnCategory.BUANTHANH -> Icons.Filled.LocalFlorist
-    HymnCategory.CHARUNG -> Icons.Filled.Groups
-    HymnCategory.KAPAHPUI -> Icons.Filled.Favorite
-    HymnCategory.KRISMAS -> Icons.Filled.Celebration
-    HymnCategory.NJIANPUI -> Icons.Filled.WbTwilight
+    HymnCategory.KHRISTIAN_LUZAAM -> Icons.Filled.MenuBook
+    HymnCategory.NTAMMEI_LU_LANGV -> Icons.Filled.Groups
+    HymnCategory.LUGUANGC_LANGV -> Icons.Filled.AutoAwesome
+    HymnCategory.JESU_PUANHMEI_LU -> Icons.Filled.Celebration
 }

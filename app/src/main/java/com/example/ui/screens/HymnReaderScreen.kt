@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Share
@@ -121,6 +122,7 @@ fun HymnReaderScreen(
     allHymns: List<HymnEntity>,
     readerSettings: ReaderSettings,
     onBack: () -> Unit,
+    onHome: () -> Unit,
     onNavigateToHymn: (Int) -> Unit,
     onEditHymn: (Int) -> Unit,
     onToggleFavorite: (HymnEntity) -> Unit,
@@ -220,7 +222,9 @@ fun HymnReaderScreen(
                                 text = "Lu No. ${hymn.number}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = palette.accent,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
@@ -270,6 +274,18 @@ fun HymnReaderScreen(
                                 contentDescription = stringResource(R.string.cd_display_settings)
                             )
                         }
+                    }
+                    IconButton(
+                        onClick = onHome,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("reader_home_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Home,
+                            contentDescription = stringResource(R.string.cd_home),
+                            tint = palette.ink
+                        )
                     }
                 }
             )

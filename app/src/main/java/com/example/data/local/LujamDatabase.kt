@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [HymnEntity::class], version = 1, exportSchema = false)
+@Database(entities = [HymnEntity::class], version = 2, exportSchema = false)
 abstract class LujamDatabase : RoomDatabase() {
     abstract fun hymnDao(): HymnDao
 
@@ -19,7 +19,10 @@ abstract class LujamDatabase : RoomDatabase() {
                     context.applicationContext,
                     LujamDatabase::class.java,
                     "khristian_ngai_lujam.db"
-                ).build().also { INSTANCE = it }
+                )
+                    .fallbackToDestructiveMigration(true)
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

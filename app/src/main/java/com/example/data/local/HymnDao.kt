@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HymnDao {
-    @Query("SELECT * FROM hymns ORDER BY number ASC, id ASC")
+    @Query("SELECT * FROM hymns ORDER BY LOWER(title) ASC, number ASC, id ASC")
     fun observeAllHymns(): Flow<List<HymnEntity>>
 
-    @Query("SELECT * FROM hymns WHERE isFavorite = 1 ORDER BY number ASC, id ASC")
+    @Query("SELECT * FROM hymns WHERE isFavorite = 1 ORDER BY LOWER(title) ASC, number ASC, id ASC")
     fun observeFavorites(): Flow<List<HymnEntity>>
 
     @Query("SELECT * FROM hymns WHERE isInSetlist = 1 ORDER BY setlistOrder ASC, number ASC")
@@ -59,4 +59,7 @@ interface HymnDao {
 
     @Query("DELETE FROM hymns WHERE id = :id")
     suspend fun deleteHymnById(id: Int)
+
+    @Query("DELETE FROM hymns WHERE isUserCustom = 0")
+    suspend fun deleteBundledHymns()
 }

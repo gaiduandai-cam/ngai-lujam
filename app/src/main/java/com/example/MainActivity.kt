@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
         val database = LujamDatabase.getInstance(applicationContext)
         val preferences = ReaderPreferences(applicationContext)
-        val repository = HymnRepository(database.hymnDao(), preferences)
+        val repository = HymnRepository(applicationContext, database.hymnDao(), preferences)
         val viewModelFactory = HymnalViewModelFactory(repository)
 
         setContent {
@@ -261,6 +261,8 @@ fun NgaiLujamApp(viewModel: HymnalViewModel) {
                                 uiState = uiState,
                                 onSearchQueryChange = viewModel::updateSearchQuery,
                                 onSelectCategory = viewModel::selectCategory,
+                                onClearLetter = { viewModel.selectLetter(null) },
+                                onToggleSortMode = viewModel::toggleSortMode,
                                 onOpenHymn = { hymnId ->
                                     navController.navigate(LujamRoutes.reader(hymnId))
                                 },
@@ -276,7 +278,13 @@ fun NgaiLujamApp(viewModel: HymnalViewModel) {
                             IndexScreen(
                                 allHymns = uiState.allHymns,
                                 onSelectCategoryAndBrowse = { category ->
+                                    viewModel.selectLetter(null)
                                     viewModel.selectCategory(category)
+                                    switchTopTab(LujamRoutes.ROUTE_HYMNS)
+                                },
+                                onSelectLetterAndBrowse = { letter ->
+                                    viewModel.selectCategory(com.example.data.model.HymnCategory.KHRISTIAN_LUZAAM)
+                                    viewModel.selectLetter(letter)
                                     switchTopTab(LujamRoutes.ROUTE_HYMNS)
                                 },
                                 onOpenHymn = { hymnId ->
@@ -329,6 +337,17 @@ fun NgaiLujamApp(viewModel: HymnalViewModel) {
                                 allHymns = uiState.allHymns,
                                 readerSettings = uiState.readerSettings,
                                 onBack = { navController.popBackStack() },
+                                onHome = {
+                                    viewModel.updateSearchQuery("")
+                                    viewModel.selectCategory(null)
+                                    viewModel.selectLetter(null)
+                                    navController.navigate(LujamRoutes.ROUTE_HYMNS) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                },
                                 onNavigateToHymn = { targetId ->
                                     navController.navigate(LujamRoutes.reader(targetId)) {
                                         popUpTo(LujamRoutes.ROUTE_READER) {

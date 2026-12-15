@@ -6,53 +6,40 @@ enum class HymnCategory(
     val englishTitle: String,
     val description: String
 ) {
-    HYMDAIH(
-        id = "HYMDAIH",
-        rongmeiTitle = "Hymdaih Lu",
-        englishTitle = "Praise & Worship",
-        description = "Adoration of Pou Raguang and corporate congregation praise"
+    KHRISTIAN_LUZAAM(
+        id = "KHRISTIAN_LUZAAM",
+        rongmeiTitle = "1. Khristian Luzaam",
+        englishTitle = "Khristian Ngai Lujam (A–Z)",
+        description = "Complete Rongmei Christian Lujam book sorted alphabetically A–Z"
     ),
-    KALVARI(
-        id = "KALVARI",
-        rongmeiTitle = "Kalvari & Kanloumei",
-        englishTitle = "Cross & Salvation",
-        description = "Lujam of Calvary, redeeming grace, and Jisu's sacrifice"
+    NTAMMEI_LU_LANGV(
+        id = "NTAMMEI_LU_LANGV",
+        rongmeiTitle = "2. Ntammei Lu Langv",
+        englishTitle = "Farewell & Parting Lujam",
+        description = "Songs of Christian fellowship, parting, and journeying in grace"
     ),
-    BUANTHANH(
-        id = "BUANTHANH",
-        rongmeiTitle = "Buanthanh Lu",
-        englishTitle = "Communion & Devotion",
-        description = "Quiet reflection, Holy Communion, and prayerful surrender"
+    LUGUANGC_LANGV(
+        id = "LUGUANGC_LANGV",
+        rongmeiTitle = "3. Luguangc Langv",
+        englishTitle = "Praise & Worship Choruses",
+        description = "Congregational praise, worship, and spiritual celebration Lujam"
     ),
-    CHARUNG(
-        id = "CHARUNG",
-        rongmeiTitle = "Charung Lu",
-        englishTitle = "Fellowship & Unity",
-        description = "Christian brotherhood, choir harmony, and church gatherings"
-    ),
-    KAPAHPUI(
-        id = "KAPAHPUI",
-        rongmeiTitle = "Kapahpui Lu",
-        englishTitle = "Comfort & Assurance",
-        description = "Strength in trials, peace, and trust in God's faithfulness"
-    ),
-    KRISMAS(
-        id = "KRISMAS",
-        rongmeiTitle = "Krismas & Kumthan",
-        englishTitle = "Christmas & New Year",
-        description = "Advent joy, Nativity carols, and seasonal thanksgiving"
-    ),
-    NJIANPUI(
-        id = "NJIANPUI",
-        rongmeiTitle = "Njianpui Ram",
-        englishTitle = "Heavenly Home",
-        description = "Eternal hope, Zion, and the promise of the heavenly kingdom"
+    JESU_PUANHMEI_LU(
+        id = "JESU_PUANHMEI_LU",
+        rongmeiTitle = "4. Jesu Puanhmei Lu",
+        englishTitle = "Nativity & Christmas Lujam",
+        description = "Lujam celebrating the birth of Lord Jesus Christ"
     );
 
     companion object {
         fun fromId(id: String): HymnCategory =
-            entries.firstOrNull { it.id == id } ?: HYMDAIH
+            entries.firstOrNull { it.id == id } ?: KHRISTIAN_LUZAAM
     }
+}
+
+enum class LujamSortMode(val label: String) {
+    ALPHABETICAL("A–Z"),
+    NUMBER("Lu #")
 }
 
 enum class ReaderPaperMode(val label: String) {

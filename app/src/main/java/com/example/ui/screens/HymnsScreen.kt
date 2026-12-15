@@ -22,11 +22,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -65,6 +65,8 @@ fun HymnsScreen(
     uiState: HymnalUiState,
     onSearchQueryChange: (String) -> Unit,
     onSelectCategory: (HymnCategory?) -> Unit,
+    onClearLetter: () -> Unit,
+    onToggleSortMode: () -> Unit,
     onOpenHymn: (Int) -> Unit,
     onToggleFavorite: (HymnEntity) -> Unit,
     onToggleSetlist: (HymnEntity) -> Unit,
@@ -80,7 +82,8 @@ fun HymnsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 760.dp),
+                .widthIn(max = 760.dp)
+                .testTag("lujam_lazy_list"),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -89,7 +92,6 @@ fun HymnsScreen(
                     totalCount = uiState.allHymns.size,
                     featuredHymn = uiState.featuredHymn,
                     onOpenFeatured = { uiState.featuredHymn?.let { onOpenHymn(it.id) } },
-                    onOpenJumpDial = onOpenJumpDial,
                     onOpenSupport = onOpenSupport
                 )
             }
@@ -168,8 +170,11 @@ fun HymnsScreen(
                 ) {
                     item(key = "cat_all") {
                         FilterChip(
-                            selected = uiState.selectedCategory == null,
-                            onClick = { onSelectCategory(null) },
+                            selected = uiState.selectedCategory == null && uiState.selectedLetter == null,
+                            onClick = {
+                                onSelectCategory(null)
+                                onClearLetter()
+                            },
                             label = { Text(stringResource(R.string.all_hymns)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -177,6 +182,20 @@ fun HymnsScreen(
                             ),
                             modifier = Modifier.testTag("category_chip_all")
                         )
+                    }
+                    if (uiState.selectedLetter != null) {
+                        item(key = "letter_active_chip") {
+                            FilterChip(
+                                selected = true,
+                                onClick = onClearLetter,
+                                label = { Text("Starts with ${uiState.selectedLetter} ×") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                ),
+                                modifier = Modifier.testTag("active_letter_chip")
+                            )
+                        }
                     }
                     items(HymnCategory.entries, key = { it.id }) { category ->
                         FilterChip(
@@ -197,7 +216,7 @@ fun HymnsScreen(
                 }
             }
 
-            if (uiState.recentlyOpened.isNotEmpty() && uiState.searchQuery.isBlank() && uiState.selectedCategory == null) {
+            if (uiState.recentlyOpened.isNotEmpty() && uiState.searchQuery.isBlank() && uiState.selectedCategory == null && uiState.selectedLetter == null) {
                 item(key = "recently_opened") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -233,17 +252,57 @@ fun HymnsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = uiState.selectedCategory?.rongmeiTitle
-                            ?: stringResource(R.string.all_hymns),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "${uiState.filteredHymns.size} Lujam",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        val headerTitle = when {
+                            uiState.selectedLetter != null && uiState.selectedCategory != null ->
+                                "${uiState.selectedCategory.rongmeiTitle} (${uiState.selectedLetter})"
+                            uiState.selectedLetter != null ->
+                                "Khristian Ngai Lujam (${uiState.selectedLetter})"
+                            uiState.selectedCategory != null ->
+                                uiState.selectedCategory.rongmeiTitle
+                            else -> stringResource(R.string.all_hymns)
+                        }
+                        Text(
+                            text = headerTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${uiState.filteredHymns.size} Lujam",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onToggleSortMode)
+                            .testTag("sort_mode_toggle"),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.SortByAlpha,
+                                contentDescription = "Toggle sort order",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Sort: ${uiState.sortMode.label}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
                 }
             }
 
@@ -279,7 +338,6 @@ private fun SanctuaryHeroCard(
     totalCount: Int,
     featuredHymn: HymnEntity?,
     onOpenFeatured: () -> Unit,
-    onOpenJumpDial: () -> Unit,
     onOpenSupport: () -> Unit
 ) {
     Surface(

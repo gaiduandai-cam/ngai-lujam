@@ -1,17 +1,23 @@
 package com.example.data.repository
 
+import android.content.Context
 import com.example.data.local.HymnDao
 import com.example.data.local.HymnEntity
 import com.example.data.local.SeedHymns
 import com.example.data.model.ReaderPaperMode
 import com.example.data.model.ReaderSettings
 import com.example.data.preferences.ReaderPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 
 class HymnRepository(
+    context: Context,
     private val hymnDao: HymnDao,
     private val readerPreferences: ReaderPreferences
 ) {
+    private val appContext = context.applicationContext
+
     val allHymns: Flow<List<HymnEntity>> = hymnDao.observeAllHymns()
     val favorites: Flow<List<HymnEntity>> = hymnDao.observeFavorites()
     val setlist: Flow<List<HymnEntity>> = hymnDao.observeSetlist()
@@ -21,8 +27,16 @@ class HymnRepository(
     fun observeHymn(id: Int): Flow<HymnEntity?> = hymnDao.observeHymnById(id)
 
     suspend fun ensureSeeded() {
-        if (hymnDao.getCount() == 0) {
-            hymnDao.insertAll(SeedHymns.initialCatalog())
+        withContext(Dispatchers.IO) {
+            val prefs = appContext.getSharedPreferences("lujam_catalog_prefs", Context.MODE_PRIVATE)
+            val seededVersion = prefs.getInt("catalog_version", 0)
+            val currentCount = hymnDao.getCount()
+
+            if (currentCount == 0 || seededVersion < SeedHymns.CATALOG_VERSION) {
+                hymnDao.deleteBundledHymns()
+                hymnDao.insertAll(SeedHymns.loadCatalog(appContext))
+                prefs.edit().putInt("catalog_version", SeedHymns.CATALOG_VERSION).apply()
+            }
         }
     }
 

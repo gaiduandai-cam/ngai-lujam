@@ -41,6 +41,7 @@
     <string name="in_service">In Service</string>
     <string name="hymn_number_prefix">Lu No.</string>
     <string name="cd_back">Navigate back</string>
+    <string name="cd_home">Go to home</string>
     <string name="cd_favorite">Toggle favorite</string>
     <string name="cd_share">Share Lujam lyrics</string>
     <string name="cd_display_settings">Reading display settings</string>
