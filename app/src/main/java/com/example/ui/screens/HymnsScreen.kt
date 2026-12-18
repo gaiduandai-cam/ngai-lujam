@@ -87,15 +87,6 @@ fun HymnsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "hero_banner") {
-                SanctuaryHeroCard(
-                    totalCount = uiState.allHymns.size,
-                    featuredHymn = uiState.featuredHymn,
-                    onOpenFeatured = { uiState.featuredHymn?.let { onOpenHymn(it.id) } },
-                    onOpenSupport = onOpenSupport
-                )
-            }
-
             item(key = "search_bar") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -161,6 +152,17 @@ fun HymnsScreen(
                             )
                         }
                     }
+                }
+            }
+
+            if (uiState.searchQuery.isBlank()) {
+                item(key = "hero_banner") {
+                    SanctuaryHeroCard(
+                        totalCount = uiState.allHymns.size,
+                        featuredHymn = uiState.featuredHymn,
+                        onOpenFeatured = { uiState.featuredHymn?.let { onOpenHymn(it.id) } },
+                        onOpenSupport = onOpenSupport
+                    )
                 }
             }
 

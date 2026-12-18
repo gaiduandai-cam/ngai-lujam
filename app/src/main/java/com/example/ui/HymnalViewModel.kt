@@ -73,29 +73,54 @@ class HymnalViewModel(
         filterControlsFlow,
         isSeeded
     ) { bundle, controls, seeded ->
-        val trimmed = controls.query.trim().lowercase()
+        val rawTrimmed = controls.query.trim()
         val letterUpper = controls.letter?.uppercase()
 
-        val filteredUnsorted = bundle.all.filter { hymn ->
-            val matchesCategory = controls.category == null || hymn.belongsToCategory(controls.category)
-            val matchesLetter = letterUpper == null ||
-                hymn.title.trimStart().uppercase().startsWith(letterUpper)
-            val matchesQuery = trimmed.isEmpty() ||
-                hymn.number.toString().contains(trimmed) ||
-                hymn.title.lowercase().contains(trimmed) ||
-                hymn.englishSubtitle.lowercase().contains(trimmed) ||
-                hymn.versesText.lowercase().contains(trimmed) ||
-                hymn.chorusText.lowercase().contains(trimmed)
-            matchesCategory && matchesLetter && matchesQuery
-        }
+        val filtered = if (rawTrimmed.isEmpty()) {
+            val categoryAndLetterFiltered = bundle.all.filter { hymn ->
+                val matchesCategory = controls.category == null || hymn.belongsToCategory(controls.category)
+                val matchesLetter = letterUpper == null ||
+                    hymn.title.trimStart().uppercase().startsWith(letterUpper)
+                matchesCategory && matchesLetter
+            }
+            when (controls.sortMode) {
+                LujamSortMode.ALPHABETICAL -> categoryAndLetterFiltered.sortedWith(
+                    compareBy<HymnEntity> { it.title.lowercase() }.thenBy { it.number }
+                )
+                LujamSortMode.NUMBER -> categoryAndLetterFiltered.sortedWith(
+                    compareBy<HymnEntity> { it.number }.thenBy { it.title.lowercase() }
+                )
+            }
+        } else {
+            val queryNorm = normalizeText(rawTrimmed)
+            val queryCompact = compactAlphaNum(queryNorm)
+            val queryFold = rongmeiFold(queryCompact)
+            val queryTokens = queryNorm.split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
 
-        val filtered = when (controls.sortMode) {
-            LujamSortMode.ALPHABETICAL -> filteredUnsorted.sortedWith(
-                compareBy<HymnEntity> { it.title.lowercase() }.thenBy { it.number }
-            )
-            LujamSortMode.NUMBER -> filteredUnsorted.sortedWith(
-                compareBy<HymnEntity> { it.number }.thenBy { it.title.lowercase() }
-            )
+            bundle.all.mapNotNull { hymn ->
+                val matchesCategory = controls.category == null || hymn.belongsToCategory(controls.category)
+                if (!matchesCategory) return@mapNotNull null
+
+                val rank = computeSearchRank(
+                    hymn = hymn,
+                    rawQuery = rawTrimmed,
+                    queryNorm = queryNorm,
+                    queryCompact = queryCompact,
+                    queryFold = queryFold,
+                    queryTokens = queryTokens
+                )
+                if (rank != null) rank to hymn else null
+            }.sortedWith(
+                compareBy<Pair<Int, HymnEntity>> { it.first }
+                    .thenBy {
+                        if (controls.sortMode == LujamSortMode.ALPHABETICAL) {
+                            it.second.title.lowercase()
+                        } else {
+                            it.second.number.toString().padStart(6, '0')
+                        }
+                    }
+                    .thenBy { it.second.number }
+            ).map { it.second }
         }
 
         val featured = bundle.all.firstOrNull { it.number == 61 } ?: bundle.all.firstOrNull()
@@ -124,6 +149,9 @@ class HymnalViewModel(
 
     fun updateSearchQuery(query: String) {
         searchQuery.value = query
+        if (query.isNotEmpty() && selectedLetter.value != null) {
+            selectedLetter.value = null
+        }
     }
 
     fun selectCategory(category: HymnCategory?) {
@@ -236,6 +264,104 @@ class HymnalViewModel(
         }
     }
 
+    private fun computeSearchRank(
+        hymn: HymnEntity,
+        rawQuery: String,
+        queryNorm: String,
+        queryCompact: String,
+        queryFold: String,
+        queryTokens: List<String>
+    ): Int? {
+        val numStr = hymn.number.toString()
+        if (numStr == rawQuery) return 0
+
+        val titleNorm = normalizeText(hymn.title)
+        val titleCompact = compactAlphaNum(titleNorm)
+
+        if (titleNorm.startsWith(queryNorm) ||
+            (queryCompact.isNotEmpty() && titleCompact.startsWith(queryCompact))
+        ) {
+            return 1
+        }
+
+        if (titleNorm.contains(queryNorm) ||
+            (queryCompact.isNotEmpty() && titleCompact.contains(queryCompact)) ||
+            (queryTokens.size > 1 && queryTokens.all { tok ->
+                titleNorm.contains(tok) || titleCompact.contains(compactAlphaNum(tok))
+            })
+        ) {
+            return 2
+        }
+
+        if (queryFold.length >= 3) {
+            val titleFold = rongmeiFold(titleCompact)
+            if (titleFold.startsWith(queryFold)) return 2
+            if (titleFold.contains(queryFold)) return 3
+        }
+
+        val subtitleNorm = normalizeText(hymn.englishSubtitle)
+        if (subtitleNorm.isNotEmpty() && subtitleNorm.contains(queryNorm)) {
+            return 3
+        }
+
+        if (numStr.contains(rawQuery)) return 4
+
+        val chorusNorm = normalizeText(hymn.chorusText)
+        val chorusCompact = compactAlphaNum(chorusNorm)
+        if (chorusNorm.contains(queryNorm) ||
+            (queryCompact.isNotEmpty() && chorusCompact.contains(queryCompact))
+        ) {
+            return 5
+        }
+
+        val versesNorm = normalizeText(hymn.versesText)
+        val versesCompact = compactAlphaNum(versesNorm)
+        if (versesNorm.contains(queryNorm) ||
+            (queryCompact.isNotEmpty() && versesCompact.contains(queryCompact)) ||
+            (queryTokens.size > 1 && queryTokens.all { tok ->
+                versesNorm.contains(tok) || chorusNorm.contains(tok)
+            })
+        ) {
+            return 6
+        }
+
+        return null
+    }
+
+    private fun normalizeText(input: String): String {
+        return input
+            .lowercase()
+            .replace('\u2019', '\'')
+            .replace('\u2018', '\'')
+            .replace('\u201C', '"')
+            .replace('\u201D', '"')
+            .trim()
+    }
+
+    private fun compactAlphaNum(input: String): String {
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            if (ch.isLetterOrDigit()) sb.append(ch)
+        }
+        return sb.toString()
+    }
+
+    private fun rongmeiFold(compactLower: String): String {
+        return compactLower
+            .replace("aa", "a")
+            .replace("ee", "e")
+            .replace("ii", "i")
+            .replace("oo", "o")
+            .replace("uu", "u")
+            .replace("ieu", "iu")
+            .replace("au", "ao")
+            .replace("ou", "ao")
+            .replace("y", "i")
+            .replace("j", "z")
+            .replace("vg", "g")
+            .replace("c", "")
+    }
+
     private data class CoreDataBundle(
         val all: List<HymnEntity>,
         val favorites: List<HymnEntity>,
@@ -250,6 +376,10 @@ class HymnalViewModel(
         val letter: String?,
         val sortMode: LujamSortMode
     )
+
+    companion object {
+        private val WHITESPACE_REGEX = Regex("\\s+")
+    }
 }
 
 class HymnalViewModelFactory(

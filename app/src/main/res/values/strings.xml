@@ -50,6 +50,6 @@
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_remove_from_setlist">Remove from service setlist</string>
     <string name="loading_lujam">Loading Ngai Lujam…</string>
-    <string name="support_title">Support Ngai Lujam</string>
-    <string name="support_button">Support</string>
+    <string name="support_title">Donate</string>
+    <string name="support_button">Donate</string>
 </resources>

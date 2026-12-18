@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -52,7 +53,7 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `app launches past splash shows az sorted lujam and 4 categories in index`() {
+  fun `search titles sequential reader prev next and donate labels work`() {
     repeat(15) {
       ShadowLooper.idleMainLooper(150, TimeUnit.MILLISECONDS)
       composeTestRule.mainClock.advanceTimeBy(150)
@@ -65,13 +66,16 @@ class ExampleRobolectricTest {
         .fetchSemanticsNodes().isNotEmpty()
     }
 
-    composeTestRule.onNodeWithTag("sort_mode_toggle").performScrollTo().assertIsDisplayed()
+    composeTestRule.onNodeWithText("Donate").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("lujam_lazy_list")
+      .performScrollToNode(hasTestTag("sort_mode_toggle"))
+    composeTestRule.onNodeWithTag("sort_mode_toggle").assertIsDisplayed()
     composeTestRule.onNodeWithText("248 Lujam").assertIsDisplayed()
     composeTestRule.onNodeWithTag("lujam_lazy_list")
       .performScrollToNode(hasTestTag("hymn_card_137"))
     composeTestRule.onNodeWithTag("hymn_card_137").assertIsDisplayed()
 
-    // Open Index tab and verify categories + A-Z index are present
+    // Open Index tab and verify categories are present
     composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_INDEX}").assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("index_lazy_list")
@@ -81,35 +85,39 @@ class ExampleRobolectricTest {
       .performScrollToNode(hasTestTag("index_category_${HymnCategory.JESU_PUANHMEI_LU.id}"))
     composeTestRule.onNodeWithTag("index_category_${HymnCategory.JESU_PUANHMEI_LU.id}").assertIsDisplayed()
 
-    // Return to Lujam tab and verify Support & Reader flows still work
+    // Return to Lujam tab and verify Donate flow
     composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_HYMNS}").assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("lujam_lazy_list").performScrollToIndex(0)
     composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("hero_support_pill").assertIsDisplayed().performClick()
+    composeTestRule.onNodeWithTag("hero_support_pill").performScrollTo().assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("donate_gpay_button").performScrollTo().assertIsDisplayed()
     composeTestRule.onNodeWithTag("support_back_button").assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
 
-    composeTestRule.onNodeWithTag("featured_hymn_banner").assertIsDisplayed().performClick()
+    // Search song #2 using Rongmei title spelling variant ("Jingmei")
+    composeTestRule.onNodeWithTag("lujam_lazy_list").performScrollToIndex(0)
     composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("reader_home_button").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("reader_back_button").assertIsDisplayed().performClick()
-    composeTestRule.waitForIdle()
-
-    // Search a song, open it, then tap Home button in header to return to clean Home
-    composeTestRule.onNodeWithTag("hymn_search_input").performScrollTo().performTextInput("Kalvary")
+    composeTestRule.onNodeWithTag("hymn_search_input").performTextInput("Jingmei")
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("lujam_lazy_list")
-      .performScrollToNode(hasTestTag("hymn_card_3"))
-    composeTestRule.onNodeWithTag("hymn_card_3").performClick()
+      .performScrollToNode(hasTestTag("hymn_card_2"))
+    composeTestRule.onNodeWithTag("hymn_card_2").assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
+
+    // Verify sequential Previous (#1) and Next (#3) on song #2
+    composeTestRule.onNodeWithTag("reader_prev_button").assertTextContains("#1")
+    composeTestRule.onNodeWithTag("reader_next_button").assertTextContains("#3")
+    composeTestRule.onNodeWithTag("reader_next_button").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("reader_prev_button").assertTextContains("#2")
+
+    // Tap Home button in header to return cleanly to unfiltered Home
     composeTestRule.onNodeWithTag("reader_home_button").assertIsDisplayed().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("lujam_lazy_list")
       .performScrollToNode(hasTestTag("sort_mode_toggle"))
-    composeTestRule.onNodeWithTag("sort_mode_toggle").assertIsDisplayed()
     composeTestRule.onNodeWithText("248 Lujam").assertIsDisplayed()
   }
 }

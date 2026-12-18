@@ -83,7 +83,7 @@ fun SupportScreen(
 
     val presetAmounts = remember { listOf("50", "100", "200", "500", "1000") }
     var amountInput by remember { mutableStateOf("100") }
-    var noteInput by remember { mutableStateOf("Support for Khristian Ngai Lujam") }
+    var noteInput by remember { mutableStateOf("Donation for Khristian Ngai Lujam") }
 
     fun buildUpiUri(): Uri {
         val builder = Uri.Builder()
@@ -91,7 +91,7 @@ fun SupportScreen(
             .authority("pay")
             .appendQueryParameter("pa", UPI_ID)
             .appendQueryParameter("pn", PAYEE_NAME)
-            .appendQueryParameter("tn", noteInput.trim().ifBlank { "Support for Ngai Lujam" })
+            .appendQueryParameter("tn", noteInput.trim().ifBlank { "Donation for Ngai Lujam" })
             .appendQueryParameter("cu", "INR")
 
         val numericAmount = amountInput.trim().toDoubleOrNull()
@@ -203,7 +203,7 @@ fun SupportScreen(
                         }
 
                         Text(
-                            text = "Support Khristian Ngai Lujam",
+                            text = "Donate to Khristian Ngai Lujam",
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             textAlign = TextAlign.Center
@@ -246,7 +246,7 @@ fun SupportScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Direct GPay / UPI Ministry Support",
+                                text = "Direct GPay / UPI Donation",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -181,11 +181,14 @@ fun HymnReaderScreen(
         )
     }
 
-    val currentIndex = remember(hymn?.id, allHymns) {
-        if (hymn == null) -1 else allHymns.indexOfFirst { it.id == hymn.id }
+    val hymnsByNumber = remember(allHymns) {
+        allHymns.sortedWith(compareBy<HymnEntity> { it.number }.thenBy { it.title.lowercase() })
     }
-    val previousHymn = if (currentIndex > 0) allHymns[currentIndex - 1] else null
-    val nextHymn = if (currentIndex in 0 until allHymns.lastIndex) allHymns[currentIndex + 1] else null
+    val currentIndex = remember(hymn?.id, hymnsByNumber) {
+        if (hymn == null) -1 else hymnsByNumber.indexOfFirst { it.id == hymn.id }
+    }
+    val previousHymn = if (currentIndex > 0) hymnsByNumber[currentIndex - 1] else null
+    val nextHymn = if (currentIndex in 0 until hymnsByNumber.lastIndex) hymnsByNumber[currentIndex + 1] else null
 
     Scaffold(
         containerColor = palette.background,
