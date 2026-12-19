@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 data class HymnalUiState(
     val isLoading: Boolean = true,
     val allHymns: List<HymnEntity> = emptyList(),
+    val hymnsByNumber: List<HymnEntity> = emptyList(),
+    val currentHymn: HymnEntity? = null,
     val filteredHymns: List<HymnEntity> = emptyList(),
     val favorites: List<HymnEntity> = emptyList(),
     val setlist: List<HymnEntity> = emptyList(),
@@ -40,6 +42,7 @@ class HymnalViewModel(
     private val selectedCategory = MutableStateFlow<HymnCategory?>(null)
     private val selectedLetter = MutableStateFlow<String?>(null)
     private val sortMode = MutableStateFlow(LujamSortMode.ALPHABETICAL)
+    private val currentHymnId = MutableStateFlow<Int?>(null)
     private val isSeeded = MutableStateFlow(false)
 
     init {
@@ -71,8 +74,9 @@ class HymnalViewModel(
     val uiState: StateFlow<HymnalUiState> = combine(
         coreDataFlow,
         filterControlsFlow,
+        currentHymnId,
         isSeeded
-    ) { bundle, controls, seeded ->
+    ) { bundle, controls, activeId, seeded ->
         val rawTrimmed = controls.query.trim()
         val letterUpper = controls.letter?.uppercase()
 
@@ -123,11 +127,19 @@ class HymnalViewModel(
             ).map { it.second }
         }
 
+        val hymnsByNumber = bundle.all.sortedWith(
+            compareBy<HymnEntity> { it.number }.thenBy { it.title.lowercase() }
+        )
+        val currentHymn = hymnsByNumber.firstOrNull { it.id == activeId }
+            ?: hymnsByNumber.firstOrNull { it.number == 1 }
+            ?: hymnsByNumber.firstOrNull()
         val featured = bundle.all.firstOrNull { it.number == 61 } ?: bundle.all.firstOrNull()
 
         HymnalUiState(
             isLoading = !seeded && bundle.all.isEmpty(),
             allHymns = bundle.all,
+            hymnsByNumber = hymnsByNumber,
+            currentHymn = currentHymn,
             filteredHymns = filtered,
             favorites = bundle.favorites,
             setlist = bundle.setlist,
@@ -169,7 +181,15 @@ class HymnalViewModel(
         }
     }
 
+    fun selectCurrentHymn(id: Int) {
+        currentHymnId.value = id
+        viewModelScope.launch {
+            repository.markOpened(id)
+        }
+    }
+
     fun markOpened(id: Int) {
+        currentHymnId.value = id
         viewModelScope.launch {
             repository.markOpened(id)
         }

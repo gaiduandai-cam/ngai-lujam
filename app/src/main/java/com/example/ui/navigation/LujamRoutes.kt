@@ -6,6 +6,7 @@ object LujamRoutes {
     const val ROUTE_FAVORITES = "favorites"
     const val ROUTE_SETLIST = "setlist"
     const val ROUTE_SUPPORT = "support"
+    const val ROUTE_ABOUT = "about"
     const val ROUTE_READER = "reader/{hymnId}"
     const val ROUTE_EDITOR = "editor?hymnId={hymnId}&prefillNumber={prefillNumber}"
 
