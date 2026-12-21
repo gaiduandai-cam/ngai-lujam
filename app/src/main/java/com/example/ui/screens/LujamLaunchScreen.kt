@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.components.ChristmasLaunchOverlay
 
 @Composable
 fun LujamLaunchScreen(
@@ -75,12 +76,14 @@ fun LujamLaunchScreen(
                 )
             )
             .safeDrawingPadding()
-            .padding(24.dp)
             .testTag("lujam_launch_screen"),
         contentAlignment = Alignment.Center
     ) {
+        ChristmasLaunchOverlay()
+
         Column(
             modifier = Modifier
+                .padding(24.dp)
                 .alpha(alpha.value)
                 .scale(scale.value),
             horizontalAlignment = Alignment.CenterHorizontally,

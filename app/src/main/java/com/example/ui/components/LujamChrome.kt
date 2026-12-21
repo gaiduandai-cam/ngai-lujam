@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -190,46 +191,55 @@ fun LujamTopHeaderBar(
         )
     }
 
+    val headerBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val isDarkHeader = headerBg.luminance() < 0.4f
+
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = headerBg,
         tonalElevation = 1.dp
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-        ) {
-            // Centered App Title Top Bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.app_full_title),
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("top_bar_app_title")
-                )
-            }
-
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+        Box(modifier = Modifier.fillMaxWidth()) {
+            ChristmasHeaderBackdrop(
+                isDark = isDarkHeader,
+                modifier = Modifier.matchParentSize()
             )
 
-            // Header Navigation Bar: Home | Index | Save | Donate | About
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
             ) {
+                // Centered App Title Top Bar
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_full_title),
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("top_bar_app_title")
+                    )
+                }
+
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                )
+
+                // Header Navigation Bar: Home | Index | Save | Donate | About
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -296,6 +306,7 @@ fun LujamTopHeaderBar(
                 color = MaterialTheme.colorScheme.outlineVariant
             )
         }
+        }
     }
 }
 
@@ -315,29 +326,37 @@ fun SongSequenceFooterBar(
     val canGoNext = nextHymn != null
     val canGoLast = lastHymn != null && currentHymn != null && lastHymn.id != currentHymn.id
 
+    val isDarkFooter = palette.surface.luminance() < 0.4f
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = palette.surface,
         tonalElevation = 2.dp
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-        ) {
-            HorizontalDivider(thickness = 1.dp, color = palette.divider)
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
+        Box(modifier = Modifier.fillMaxWidth()) {
+            ChristmasFooterBackdrop(
+                isDark = isDarkFooter,
+                modifier = Modifier.matchParentSize()
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 760.dp)
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                HorizontalDivider(thickness = 1.dp, color = palette.divider)
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
                 ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 760.dp)
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                     FooterNavButton(
                         icon = Icons.Filled.FirstPage,
                         label = stringResource(R.string.first_hymn),
@@ -388,6 +407,7 @@ fun SongSequenceFooterBar(
                     )
                 }
             }
+        }
         }
     }
 }

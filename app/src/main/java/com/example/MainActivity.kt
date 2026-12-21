@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
                 var minSplashElapsed by remember { mutableStateOf(false) }
 
                 LaunchedEffect(Unit) {
-                    delay(1100L)
+                    delay(1700L)
                     minSplashElapsed = true
                 }
 
