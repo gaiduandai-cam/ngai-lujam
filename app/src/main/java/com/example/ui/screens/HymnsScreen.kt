@@ -115,7 +115,7 @@ fun HymnsScreen(
             .background(palette.background)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Search Bar Row directly under Home | Index | Save | Donate header
+            // Search Bar Row directly under Home | Index | Save | About header
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
@@ -255,7 +255,7 @@ fun HymnsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${uiState.filteredHymns.size} matching Lujam",
+                                    text = "${uiState.filteredHymns.size} matching Luzaam",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

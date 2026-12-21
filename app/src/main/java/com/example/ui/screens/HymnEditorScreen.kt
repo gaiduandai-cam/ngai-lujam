@@ -190,7 +190,7 @@ fun HymnEditorScreen(
                         title = it
                         errorMessage = null
                     },
-                    label = { Text("Rongmei Lujam Title *") },
+                    label = { Text("Rongmei Luzaam Title *") },
                     placeholder = { Text("e.g., Chunsi jangsi nung phangjaona") },
                     singleLine = true,
                     modifier = Modifier
@@ -275,7 +275,7 @@ fun HymnEditorScreen(
                                 errorMessage = "Please enter a valid Lu number."
                             }
                             title.isBlank() -> {
-                                errorMessage = "Please enter the Lujam title."
+                                errorMessage = "Please enter the Luzaam title."
                             }
                             versesText.isBlank() -> {
                                 errorMessage = "Please enter at least one verse."
@@ -313,8 +313,8 @@ fun HymnEditorScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete Lujam?") },
-            text = { Text("This Lujam will be removed from your local book.") },
+            title = { Text("Delete Luzaam?") },
+            text = { Text("This Luzaam will be removed from your local book.") },
             confirmButton = {
                 TextButton(
                     onClick = {

@@ -27,7 +27,7 @@ import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
 class ExampleRobolectricTest {
 
     @get:Rule
@@ -37,7 +37,7 @@ class ExampleRobolectricTest {
     fun `read string from context and verify full lujam catalog`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("Ngai Lujam", appName)
+        assertEquals("Ngai Luzaam", appName)
 
         val catalog = SeedHymns.loadCatalog(context)
         assertEquals(248, catalog.size)
@@ -68,7 +68,7 @@ class ExampleRobolectricTest {
         // Centered app title & 4 header navigation buttons
         composeTestRule.onNodeWithTag("top_bar_app_title")
             .assertIsDisplayed()
-            .assertTextContains("Khristian Ngai Lujam")
+            .assertTextContains("Khristian Ngai Luzaam")
         composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_HYMNS}")
             .assertIsDisplayed()
             .assertTextContains("Home")
@@ -80,7 +80,10 @@ class ExampleRobolectricTest {
             .assertTextContains("Save")
         composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_SUPPORT}")
             .assertIsDisplayed()
-            .assertTextContains("Donate")
+            .assertTextContains("Support")
+        composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_ABOUT}")
+            .assertIsDisplayed()
+            .assertTextContains("About")
 
         // Search input + Search button + Song #1 displayed by default
         composeTestRule.onNodeWithTag("hymn_search_input").assertIsDisplayed()
@@ -141,20 +144,38 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("reader_prev_button").assertTextContains("#1", substring = true)
         composeTestRule.onNodeWithTag("reader_next_button").assertTextContains("#3", substring = true)
 
-        // Navigate across Index, Save, and Donate header tabs
+        // Navigate across Index, Save, and About header tabs
         composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_INDEX}").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("248 Lujam").assertIsDisplayed()
         composeTestRule.onNodeWithTag("index_category_${HymnCategory.KHRISTIAN_LUZAAM.id}")
             .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("index_letter_ALL").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("index_letter_A").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("index_letter_Z").assertIsDisplayed()
+        composeTestRule.onNodeWithText("248 Luzaam").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("sort_mode_toggle")
+            .assertIsDisplayed()
+            .assertTextContains("Sort: Lu #")
+        composeTestRule.onNodeWithTag("hymn_card_1").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("hymn_card_2").assertIsDisplayed()
+        val card1Top = composeTestRule.onNodeWithTag("hymn_card_1").fetchSemanticsNode().boundsInRoot.top
+        val card2Top = composeTestRule.onNodeWithTag("hymn_card_2").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("Expected song #1 to appear before song #2", card1Top < card2Top)
 
         composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_FAVORITES}").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Saved Lujam").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Saved Luzaam").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_SUPPORT}").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("donate_gpay_button").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("support_dev_title")
+            .assertIsDisplayed()
+            .assertTextContains("Support the Developer")
+        composeTestRule.onNodeWithTag("support_tier_tip_200").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("support_tier_tip_500").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("support_tier_tip_1000").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("support_tier_tip_2000").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("support_play_billing_button").performScrollTo().assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_ABOUT}")
             .assertIsDisplayed()
@@ -167,63 +188,15 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("about_developer_badge")
             .assertIsDisplayed()
             .assertTextContains("Rongmei Online", substring = true)
+        composeTestRule.onNodeWithTag("about_sponsor_badge")
+            .assertIsDisplayed()
+            .assertTextContains("Khamguangpou Panmei", substring = true)
         composeTestRule.onNodeWithText("Psalm 96:1", substring = true).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Luke 2:14", substring = true).performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("about_contact_email")
             .performScrollTo()
             .assertIsDisplayed()
             .assertTextContains("Rongmeionline@gmail.com")
         composeTestRule.onNodeWithTag("about_email_button").performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    fun `donate banner appears once at bottom after delay and stays dismissed`() {
-        repeat(15) {
-            ShadowLooper.idleMainLooper(150, TimeUnit.MILLISECONDS)
-            composeTestRule.mainClock.advanceTimeBy(150)
-        }
-        composeTestRule.waitForIdle()
-
-        composeTestRule.waitUntil(timeoutMillis = 5000) {
-            composeTestRule
-                .onAllNodesWithTag("current_song_number_badge")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-
-        // Not shown immediately so opening Song #1 is undisturbed
-        assertTrue(
-            composeTestRule.onAllNodesWithTag("donate_prompt_banner")
-                .fetchSemanticsNodes().isEmpty()
-        )
-
-        // Advance past gentle delay (12s)
-        composeTestRule.mainClock.advanceTimeBy(12_500L)
-        ShadowLooper.idleMainLooper(200, TimeUnit.MILLISECONDS)
-        composeTestRule.waitForIdle()
-
-        composeTestRule.waitUntil(timeoutMillis = 5000) {
-            composeTestRule
-                .onAllNodesWithTag("donate_prompt_banner")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-
-        composeTestRule.onNodeWithTag("donate_prompt_banner").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("donate_popup_action_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("donate_popup_dismiss_button")
-            .assertIsDisplayed()
-            .performClick()
-        composeTestRule.waitForIdle()
-
-        // Does not pop up again after dismissal or tab changes
-        composeTestRule.mainClock.advanceTimeBy(15_000L)
-        ShadowLooper.idleMainLooper(200, TimeUnit.MILLISECONDS)
-        composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_INDEX}").performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("nav_tab_${LujamRoutes.ROUTE_HYMNS}").performClick()
-        composeTestRule.waitForIdle()
-
-        assertTrue(
-            composeTestRule.onAllNodesWithTag("donate_prompt_banner")
-                .fetchSemanticsNodes().isEmpty()
-        )
     }
 }

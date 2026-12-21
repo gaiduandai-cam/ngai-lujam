@@ -178,7 +178,7 @@ fun LujamTopHeaderBar(
             ),
             HeaderNavItem(
                 route = LujamRoutes.ROUTE_SUPPORT,
-                labelRes = R.string.nav_donate,
+                labelRes = R.string.nav_support,
                 selectedIcon = Icons.Filled.VolunteerActivism,
                 unselectedIcon = Icons.Outlined.VolunteerActivism
             ),
@@ -235,7 +235,7 @@ fun LujamTopHeaderBar(
                     color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
                 )
 
-                // Header Navigation Bar: Home | Index | Save | Donate | About
+                // Header Navigation Bar: Home | Index | Save | Support | About
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
@@ -637,7 +637,7 @@ fun LujamSongLyricsPane(
                                         putExtra(Intent.EXTRA_TEXT, hymn.formattedShareText())
                                     }
                                     context.startActivity(
-                                        Intent.createChooser(shareIntent, "Share Lujam")
+                                        Intent.createChooser(shareIntent, "Share Luzaam")
                                     )
                                 },
                                 modifier = Modifier.minimumInteractiveComponentSize()

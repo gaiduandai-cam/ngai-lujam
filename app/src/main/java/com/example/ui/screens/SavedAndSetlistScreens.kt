@@ -67,13 +67,13 @@ fun FavoritesScreen(
             item(key = "fav_header") {
                 Column(modifier = Modifier.padding(bottom = 2.dp)) {
                     Text(
-                        text = "Saved Lujam",
+                        text = "Saved Luzaam",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${favorites.size} bookmarked Lujam ready offline",
+                        text = "${favorites.size} bookmarked Luzaam ready offline",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -86,7 +86,7 @@ fun FavoritesScreen(
                         icon = Icons.Filled.FavoriteBorder,
                         title = stringResource(R.string.favorites_empty_title),
                         body = stringResource(R.string.favorites_empty_body),
-                        actionLabel = "Browse Lujam",
+                        actionLabel = "Browse Luzaam",
                         onAction = onBrowseAll
                     )
                 }
@@ -160,7 +160,7 @@ fun SetlistScreen(
                         icon = Icons.Filled.QueueMusic,
                         title = stringResource(R.string.setlist_empty_title),
                         body = stringResource(R.string.setlist_empty_body),
-                        actionLabel = "Pick Lujam",
+                        actionLabel = "Pick Luzaam",
                         onAction = onBrowseAll
                     )
                 }

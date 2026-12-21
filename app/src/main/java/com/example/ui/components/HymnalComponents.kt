@@ -237,7 +237,7 @@ fun NumberJumpDialog(
                         Spacer(modifier = Modifier.height(4.dp))
                         val hintText = when {
                             parsedNumber == null -> stringResource(R.string.jump_dialog_hint)
-                            exists -> "Lujam #$parsedNumber is ready to open"
+                            exists -> "Luzaam #$parsedNumber is ready to open"
                             else -> "Lu No. $parsedNumber is not yet in this book"
                         }
                         Text(

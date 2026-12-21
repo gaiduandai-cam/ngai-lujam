@@ -30,7 +30,7 @@ data class HymnalUiState(
     val searchQuery: String = "",
     val selectedCategory: HymnCategory? = null,
     val selectedLetter: String? = null,
-    val sortMode: LujamSortMode = LujamSortMode.ALPHABETICAL,
+    val sortMode: LujamSortMode = LujamSortMode.NUMBER,
     val readerSettings: ReaderSettings = ReaderSettings()
 )
 
@@ -41,7 +41,7 @@ class HymnalViewModel(
     private val searchQuery = MutableStateFlow("")
     private val selectedCategory = MutableStateFlow<HymnCategory?>(null)
     private val selectedLetter = MutableStateFlow<String?>(null)
-    private val sortMode = MutableStateFlow(LujamSortMode.ALPHABETICAL)
+    private val sortMode = MutableStateFlow(LujamSortMode.NUMBER)
     private val currentHymnId = MutableStateFlow<Int?>(null)
     private val isSeeded = MutableStateFlow(false)
 
@@ -250,7 +250,7 @@ class HymnalViewModel(
             categoriesCsv = csv,
             versesText = versesText.trim(),
             chorusText = chorusText.trim(),
-            tuneOrKey = tuneOrKey.trim().ifBlank { "Ngai Lujam" },
+            tuneOrKey = tuneOrKey.trim().ifBlank { "Ngai Luzaam" },
             isFavorite = existing?.isFavorite ?: false,
             isInSetlist = existing?.isInSetlist ?: false,
             setlistOrder = existing?.setlistOrder ?: 0,

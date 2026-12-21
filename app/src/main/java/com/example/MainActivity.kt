@@ -19,9 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,12 +30,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.billing.PlayBillingManager
 import com.example.data.local.LujamDatabase
 import com.example.data.preferences.ReaderPreferences
 import com.example.data.repository.HymnRepository
 import com.example.ui.HymnalViewModel
 import com.example.ui.HymnalViewModelFactory
-import com.example.ui.components.DonatePromptBanner
 import com.example.ui.components.LujamTopHeaderBar
 import com.example.ui.components.NumberJumpDialog
 import com.example.ui.components.SongSequenceFooterBar
@@ -51,12 +49,14 @@ import com.example.ui.screens.HymnsScreen
 import com.example.ui.screens.IndexScreen
 import com.example.ui.screens.LujamLaunchScreen
 import com.example.ui.screens.SetlistScreen
-import com.example.ui.screens.SupportScreen
+import com.example.ui.screens.SupportDeveloperScreen
 import com.example.ui.theme.NgaiLujamTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private lateinit var billingManager: PlayBillingManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
         val preferences = ReaderPreferences(applicationContext)
         val repository = HymnRepository(applicationContext, database.hymnDao(), preferences)
         val viewModelFactory = HymnalViewModelFactory(repository)
+        billingManager = PlayBillingManager(applicationContext)
 
         setContent {
             NgaiLujamTheme {
@@ -86,42 +87,37 @@ class MainActivity : ComponentActivity() {
                     if (isLaunching) {
                         LujamLaunchScreen()
                     } else {
-                        NgaiLujamApp(viewModel = viewModel)
+                        NgaiLujamApp(
+                            viewModel = viewModel,
+                            billingManager = billingManager
+                        )
                     }
                 }
             }
         }
     }
+
+    override fun onDestroy() {
+        if (::billingManager.isInitialized) {
+            billingManager.endConnection()
+        }
+        super.onDestroy()
+    }
 }
 
 @Composable
-fun NgaiLujamApp(viewModel: HymnalViewModel) {
+fun NgaiLujamApp(
+    viewModel: HymnalViewModel,
+    billingManager: PlayBillingManager
+) {
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val billingState by billingManager.state.collectAsStateWithLifecycle()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val coroutineScope = rememberCoroutineScope()
 
     var showJumpDialog by remember { mutableStateOf(false) }
-    var hasShownDonatePrompt by rememberSaveable { mutableStateOf(false) }
-    var showDonatePrompt by rememberSaveable { mutableStateOf(false) }
-
-    LaunchedEffect(hasShownDonatePrompt) {
-        if (!hasShownDonatePrompt) {
-            delay(12_000L)
-            if (!hasShownDonatePrompt) {
-                hasShownDonatePrompt = true
-                showDonatePrompt = true
-            }
-        }
-    }
-
-    LaunchedEffect(currentRoute) {
-        if (currentRoute == LujamRoutes.ROUTE_SUPPORT) {
-            hasShownDonatePrompt = true
-            showDonatePrompt = false
-        }
-    }
 
     val topLevelRoutes = remember {
         setOf(
@@ -259,9 +255,11 @@ fun NgaiLujamApp(viewModel: HymnalViewModel) {
                 }
 
                 composable(LujamRoutes.ROUTE_SUPPORT) {
-                    SupportScreen(
-                        onBack = { switchTopTab(LujamRoutes.ROUTE_HYMNS) },
-                        showTopBar = false
+                    SupportDeveloperScreen(
+                        billingState = billingState,
+                        onConnectBilling = billingManager::connectAndLoadProducts,
+                        onSupportSelected = billingManager::launchSupportPurchase,
+                        onDismissThankYou = billingManager::clearThankYou
                     )
                 }
 
@@ -339,22 +337,6 @@ fun NgaiLujamApp(viewModel: HymnalViewModel) {
                     )
                 }
             }
-
-            DonatePromptBanner(
-                visible = showDonatePrompt &&
-                    currentRoute != LujamRoutes.ROUTE_SUPPORT &&
-                    !currentRoute.orEmpty().startsWith("editor"),
-                onDonateClick = {
-                    showDonatePrompt = false
-                    hasShownDonatePrompt = true
-                    switchTopTab(LujamRoutes.ROUTE_SUPPORT)
-                },
-                onDismiss = {
-                    showDonatePrompt = false
-                    hasShownDonatePrompt = true
-                },
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
         }
     }
 

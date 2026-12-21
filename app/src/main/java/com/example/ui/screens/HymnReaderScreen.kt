@@ -160,7 +160,7 @@ fun HymnReaderScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Lujam not found",
+                    text = "Luzaam not found",
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.mutedInk
                 )

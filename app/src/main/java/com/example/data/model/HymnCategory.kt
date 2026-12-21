@@ -9,26 +9,26 @@ enum class HymnCategory(
     KHRISTIAN_LUZAAM(
         id = "KHRISTIAN_LUZAAM",
         rongmeiTitle = "1. Khristian Luzaam",
-        englishTitle = "Khristian Ngai Lujam (A–Z)",
-        description = "Complete Rongmei Christian Lujam book sorted alphabetically A–Z"
+        englishTitle = "Khristian Ngai Luzaam",
+        description = "Complete Rongmei Christian Luzaam book"
     ),
     NTAMMEI_LU_LANGV(
         id = "NTAMMEI_LU_LANGV",
         rongmeiTitle = "2. Ntammei Lu Langv",
-        englishTitle = "Farewell & Parting Lujam",
+        englishTitle = "Farewell & Parting Luzaam",
         description = "Songs of Christian fellowship, parting, and journeying in grace"
     ),
     LUGUANGC_LANGV(
         id = "LUGUANGC_LANGV",
         rongmeiTitle = "3. Luguangc Langv",
         englishTitle = "Praise & Worship Choruses",
-        description = "Congregational praise, worship, and spiritual celebration Lujam"
+        description = "Congregational praise, worship, and spiritual celebration Luzaam"
     ),
     JESU_PUANHMEI_LU(
         id = "JESU_PUANHMEI_LU",
         rongmeiTitle = "4. Jesu Puanhmei Lu",
-        englishTitle = "Nativity & Christmas Lujam",
-        description = "Lujam celebrating the birth of Lord Jesus Christ"
+        englishTitle = "Nativity & Christmas Luzaam",
+        description = "Luzaam celebrating the birth of Lord Jesus Christ"
     );
 
     companion object {

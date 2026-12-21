@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,8 +49,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.HymnEntity
 import com.example.data.model.HymnCategory
@@ -129,12 +134,12 @@ fun IndexScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Lujam Index",
+                            text = "Luzaam Index",
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Browse 4 categories & A–Z songs",
+                            text = "Browse by category, Lu # & A–Z",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -194,94 +199,13 @@ fun IndexScreen(
             }
 
             if (letterCounts.isNotEmpty()) {
-                item(key = "index_az_row") {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("index_az_card")
-                    ) {
-                        item(key = "letter_all") {
-                            Surface(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { selectedLetter = null }
-                                    .testTag("index_letter_ALL"),
-                                color = if (selectedLetter == null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                border = if (selectedLetter == null) null else BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outlineVariant
-                                )
-                            ) {
-                                Text(
-                                    text = "All",
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontWeight = FontWeight.SemiBold
-                                    ),
-                                    color = if (selectedLetter == null) {
-                                        MaterialTheme.colorScheme.onPrimary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                                )
-                            }
-                        }
-
-                        items(letterCounts.entries.toList(), key = { "letter_${it.key}" }) { (letter, count) ->
-                            val isSelected = selectedLetter == letter
-                            Surface(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        selectedLetter = if (isSelected) null else letter
-                                    }
-                                    .testTag("index_letter_$letter"),
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                border = if (isSelected) null else BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outlineVariant
-                                )
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
-                                    Text(
-                                        text = letter,
-                                        style = MaterialTheme.typography.labelLarge.copy(
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
-                                    )
-                                    Text(
-                                        text = "($count)",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
+                item(key = "index_az_grid") {
+                    AzIndexGrid(
+                        totalCount = categoryHymns.size,
+                        letterCounts = letterCounts,
+                        selectedLetter = selectedLetter,
+                        onSelectLetter = { selectedLetter = it }
+                    )
                 }
             }
 
@@ -306,7 +230,7 @@ fun IndexScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${displayedHymns.size} Lujam",
+                            text = "${displayedHymns.size} Luzaam",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -354,6 +278,156 @@ fun IndexScreen(
             item(key = "index_bottom_spacer") {
                 Spacer(modifier = Modifier.height(12.dp))
             }
+        }
+    }
+}
+
+private data class AzTileData(
+    val label: String,
+    val letter: String?,
+    val count: Int
+)
+
+@Composable
+private fun AzIndexGrid(
+    totalCount: Int,
+    letterCounts: Map<String, Int>,
+    selectedLetter: String?,
+    onSelectLetter: (String?) -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("index_az_card"),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        tonalElevation = 1.dp
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 6.dp)
+        ) {
+            val minTileWidth = 48.dp
+            val spacing = 3.dp
+            val rawColumns = ((maxWidth + spacing) / (minTileWidth + spacing)).toInt()
+            val columns = if (maxWidth < 480.dp) {
+                rawColumns.coerceIn(5, 6)
+            } else {
+                rawColumns.coerceIn(6, 10)
+            }
+            val entries = remember(totalCount, letterCounts) {
+                buildList {
+                    add(AzTileData(label = "All", letter = null, count = totalCount))
+                    letterCounts.forEach { (letter, count) ->
+                        add(AzTileData(label = letter, letter = letter, count = count))
+                    }
+                }
+            }
+            val rows = remember(entries, columns) { entries.chunked(columns) }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(spacing)
+            ) {
+                rows.forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing)
+                    ) {
+                        rowItems.forEach { item ->
+                            val isSelected = selectedLetter == item.letter
+                            AzIndexTile(
+                                label = item.label,
+                                count = item.count,
+                                isSelected = isSelected,
+                                onClick = {
+                                    onSelectLetter(
+                                        if (item.letter == null || isSelected) null else item.letter
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag(
+                                        if (item.letter == null) "index_letter_ALL"
+                                        else "index_letter_${item.letter}"
+                                    )
+                            )
+                        }
+                        repeat(columns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AzIndexTile(
+    label: String,
+    count: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val countColor = if (isSelected) {
+        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Surface(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        color = containerColor,
+        border = if (isSelected) null else BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 2.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = contentColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp
+                ),
+                color = countColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
         }
     }
 }

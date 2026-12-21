@@ -14,7 +14,7 @@ data class HymnEntity(
     val categoriesCsv: String = categoryId,
     val versesText: String,
     val chorusText: String,
-    val tuneOrKey: String = "Ngai Lujam",
+    val tuneOrKey: String = "Ngai Luzaam",
     val isFavorite: Boolean = false,
     val isInSetlist: Boolean = false,
     val setlistOrder: Int = 0,
@@ -33,7 +33,7 @@ data class HymnEntity(
             .filter { it.isNotEmpty() }
 
     fun formattedShareText(): String = buildString {
-        append("Khristian Ngai Lujam — Lu No. $number\n")
+        append("Khristian Ngai Luzaam — Lu No. $number\n")
         append(title)
         if (englishSubtitle.isNotBlank()) {
             append(" ($englishSubtitle)")

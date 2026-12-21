@@ -60,6 +60,7 @@ import kotlinx.coroutines.launch
 
 private const val CONTACT_EMAIL = "Rongmeionline@gmail.com"
 private const val DEVELOPER_NAME = "Rongmei Online"
+private const val SPONSOR_NAME = "Khamguangpou Panmei"
 
 private data class PraiseVerse(
     val reference: String,
@@ -70,18 +71,6 @@ private val PraiseVerses = listOf(
     PraiseVerse(
         reference = "Psalm 96:1",
         text = "Sing to the LORD a new song; sing to the LORD, all the earth."
-    ),
-    PraiseVerse(
-        reference = "Psalm 100:2",
-        text = "Worship the LORD with gladness; come before him with joyful songs."
-    ),
-    PraiseVerse(
-        reference = "Psalm 150:6",
-        text = "Let everything that has breath praise the LORD. Praise the LORD."
-    ),
-    PraiseVerse(
-        reference = "Colossians 3:16",
-        text = "Sing to God with gratitude in your hearts."
     ),
     PraiseVerse(
         reference = "Luke 2:14",
@@ -106,7 +95,7 @@ fun AboutScreen(
             .build()
         val intent = Intent(Intent.ACTION_SENDTO, mailUri).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(CONTACT_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, "Khristian Ngai Lujam")
+            putExtra(Intent.EXTRA_SUBJECT, "Khristian Ngai Luzaam")
         }
         try {
             context.startActivity(Intent.createChooser(intent, "Contact $DEVELOPER_NAME"))
@@ -178,7 +167,7 @@ fun AboutScreen(
                         )
 
                         Text(
-                            text = "Khristian Ngai Lujam is a Rongmei Khristmas song collection created to help churches, families, and believers sing and worship together.",
+                            text = "Khristian Ngai Luzaam is a Rongmei Khristmas song collection created to help churches, families, and believers sing and worship together.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f),
                             textAlign = TextAlign.Center,
@@ -201,6 +190,16 @@ fun AboutScreen(
                                     .testTag("about_developer_badge")
                             )
                         }
+
+                        Text(
+                            text = "Sponsored by $SPONSOR_NAME",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.testTag("about_sponsor_badge")
+                        )
                     }
                 }
 
@@ -384,7 +383,7 @@ fun AboutScreen(
 
                 // Footer attribution
                 Text(
-                    text = "$DEVELOPER_NAME • $totalSongCount Lujam offline",
+                    text = "$DEVELOPER_NAME • $totalSongCount Luzaam offline",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

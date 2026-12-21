@@ -26,7 +26,7 @@ object SeedHymns {
                     categoriesCsv = obj.getString("categoriesCsv"),
                     versesText = obj.getString("versesText"),
                     chorusText = obj.optString("chorusText", ""),
-                    tuneOrKey = obj.optString("tuneOrKey", "Ngai Lujam"),
+                    tuneOrKey = obj.optString("tuneOrKey", "Ngai Luzaam"),
                     isUserCustom = false
                 )
             )
