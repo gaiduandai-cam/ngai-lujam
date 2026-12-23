@@ -1,15 +1,8 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -20,33 +13,37 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.ChristmasBerry
+import com.example.ui.theme.ChristmasBulbGlowGreen
+import com.example.ui.theme.ChristmasBulbGlowRed
+import com.example.ui.theme.ChristmasGold
+import com.example.ui.theme.ChristmasGoldSoft
+import com.example.ui.theme.ChristmasIvory
+import com.example.ui.theme.ChristmasPineLeaf
+import com.example.ui.theme.ChristmasPineLeafLight
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val PineGreen = Color(0xFF2E5A3C)
-private val PineGreenLight = Color(0xFF3E704D)
-private val HollyBerryRed = Color(0xFFB33238)
-private val WarmGold = Color(0xFFE6C27A)
-private val SoftIvory = Color(0xFFFAF6F0)
+private val PineGreen = ChristmasPineLeaf
+private val PineGreenLight = ChristmasPineLeafLight
+private val HollyBerryRed = ChristmasBerry
+private val WarmGold = ChristmasGoldSoft
+private val BrightGold = ChristmasGold
+private val SoftIvory = ChristmasIvory
 
 private data class SnowFlakeSpec(
-    val startX: Float,
-    val startY: Float,
-    val radius: Float,
-    val speedFactor: Float,
-    val driftAmplitude: Float,
-    val phase: Float,
-    val isCrystal: Boolean,
-    val baseAlpha: Float
-)
-
-private data class TwinkleStarSpec(
     val x: Float,
     val y: Float,
-    val size: Float,
-    val phase: Float,
-    val speed: Float
+    val radius: Float,
+    val isCrystal: Boolean,
+    val alpha: Float
+)
+
+private data class StaticStarSpec(
+    val x: Float,
+    val y: Float,
+    val size: Float
 )
 
 private fun buildSnowFlakes(count: Int, seedOffset: Int = 0): List<SnowFlakeSpec> {
@@ -55,30 +52,26 @@ private fun buildSnowFlakes(count: Int, seedOffset: Int = 0): List<SnowFlakeSpec
         val h1 = ((n * 73) % 97) / 97f
         val h2 = ((n * 41) % 89) / 89f
         val h3 = ((n * 29) % 53) / 53f
-        val h4 = ((n * 61) % 71) / 71f
         SnowFlakeSpec(
-            startX = h1,
-            startY = h2,
+            x = h1,
+            y = h2,
             radius = 1.6f + h3 * 3.4f,
-            speedFactor = 0.55f + h4 * 0.9f,
-            driftAmplitude = 8f + h3 * 18f,
-            phase = h4 * (2f * PI.toFloat()),
             isCrystal = i % 4 == 0,
-            baseAlpha = 0.25f + h3 * 0.5f
+            alpha = 0.28f + h3 * 0.46f
         )
     }
 }
 
-private fun buildTwinkleStars(): List<TwinkleStarSpec> = listOf(
-    TwinkleStarSpec(0.14f, 0.12f, 8f, 0.2f, 1.0f),
-    TwinkleStarSpec(0.28f, 0.08f, 5f, 1.5f, 1.4f),
-    TwinkleStarSpec(0.74f, 0.10f, 6f, 2.4f, 1.2f),
-    TwinkleStarSpec(0.86f, 0.16f, 9f, 0.8f, 0.9f),
-    TwinkleStarSpec(0.19f, 0.28f, 4.5f, 3.1f, 1.5f),
-    TwinkleStarSpec(0.82f, 0.30f, 5.5f, 4.2f, 1.1f),
-    TwinkleStarSpec(0.50f, 0.09f, 12f, 0.0f, 0.8f),
-    TwinkleStarSpec(0.36f, 0.22f, 4f, 2.0f, 1.6f),
-    TwinkleStarSpec(0.64f, 0.20f, 4.5f, 5.0f, 1.3f)
+private fun buildStaticStars(): List<StaticStarSpec> = listOf(
+    StaticStarSpec(0.14f, 0.12f, 8f),
+    StaticStarSpec(0.28f, 0.08f, 5f),
+    StaticStarSpec(0.74f, 0.10f, 6f),
+    StaticStarSpec(0.86f, 0.16f, 9f),
+    StaticStarSpec(0.19f, 0.28f, 4.5f),
+    StaticStarSpec(0.82f, 0.30f, 5.5f),
+    StaticStarSpec(0.50f, 0.09f, 12f),
+    StaticStarSpec(0.36f, 0.22f, 4f),
+    StaticStarSpec(0.64f, 0.20f, 4.5f)
 )
 
 @Composable
@@ -86,44 +79,15 @@ fun ChristmasLaunchOverlay(
     modifier: Modifier = Modifier
 ) {
     val flakes = remember { buildSnowFlakes(count = 28) }
-    val stars = remember { buildTwinkleStars() }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "christmas_launch_motion")
-    val fallProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 9000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "snow_fall"
-    )
-    val twinklePhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2f * PI.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "star_twinkle"
-    )
-    val haloPulse by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2400, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bethlehem_halo"
-    )
+    val stars = remember { buildStaticStars() }
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
 
-        // Soft Bethlehem star halo glow behind upper center emblem
+        // Static Bethlehem star halo glow behind upper center emblem
         val glowCenter = Offset(w * 0.5f, h * 0.38f)
-        val glowRadius = (minOf(w, h) * 0.42f) * haloPulse
+        val glowRadius = minOf(w, h) * 0.42f
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -138,39 +102,33 @@ fun ChristmasLaunchOverlay(
             center = glowCenter
         )
 
-        // Twinkling stars in upper sky
+        // Crisp static stars in upper sky
         stars.forEachIndexed { idx, star ->
-            val pulse = 0.35f + 0.65f * ((sin(twinklePhase * star.speed + star.phase) + 1f) * 0.5f)
             val center = Offset(w * star.x, h * star.y)
             val isMainStar = idx == 6
             drawFourPointStar(
                 center = center,
-                outerRadius = star.size.dp.toPx() * (if (isMainStar) 0.92f + 0.14f * pulse else 0.78f + 0.3f * pulse),
+                outerRadius = star.size.dp.toPx(),
                 innerRadius = star.size.dp.toPx() * 0.22f,
-                color = WarmGold.copy(alpha = if (isMainStar) 0.55f + 0.4f * pulse else 0.28f + 0.52f * pulse)
+                color = WarmGold.copy(alpha = if (isMainStar) 0.90f else 0.65f)
             )
             if (isMainStar) {
                 drawCircle(
-                    color = WarmGold.copy(alpha = 0.18f * pulse),
+                    color = WarmGold.copy(alpha = 0.18f),
                     radius = star.size.dp.toPx() * 1.9f,
                     center = center
                 )
             }
         }
 
-        // Falling snowflakes with gentle horizontal sway
+        // Static snowflakes
         flakes.forEach { flake ->
-            val rawY = (flake.startY + fallProgress * flake.speedFactor) % 1.08f - 0.04f
-            val sway = sin(fallProgress * 2f * PI.toFloat() + flake.phase) * flake.driftAmplitude.dp.toPx()
-            val pos = Offset(
-                x = (w * flake.startX + sway).coerceIn(-10f, w + 10f),
-                y = h * rawY
-            )
+            val pos = Offset(x = w * flake.x, y = h * flake.y)
             val r = flake.radius.dp.toPx()
             val color = if (flake.isCrystal) {
-                WarmGold.copy(alpha = flake.baseAlpha * 0.75f)
+                WarmGold.copy(alpha = flake.alpha * 0.72f)
             } else {
-                SoftIvory.copy(alpha = flake.baseAlpha * 0.65f)
+                SoftIvory.copy(alpha = flake.alpha * 0.62f)
             }
 
             if (flake.isCrystal) {
@@ -186,16 +144,14 @@ fun ChristmasLaunchOverlay(
             baseY = h,
             treeWidth = w * 0.28f,
             treeHeight = h * 0.19f,
-            color = Color(0xFF1E3B27).copy(alpha = 0.48f),
-            lightPulse = twinklePhase
+            color = Color(0xFF1E3B27).copy(alpha = 0.50f)
         )
         drawCornerPineTree(
             baseCenterX = w * 0.96f,
             baseY = h,
             treeWidth = w * 0.28f,
             treeHeight = h * 0.19f,
-            color = Color(0xFF1E3B27).copy(alpha = 0.48f),
-            lightPulse = twinklePhase + 1.4f
+            color = Color(0xFF1E3B27).copy(alpha = 0.50f)
         )
     }
 }
@@ -205,113 +161,119 @@ fun ChristmasHeaderBackdrop(
     isDark: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val flakes = remember { buildSnowFlakes(count = 10, seedOffset = 17) }
-    val infiniteTransition = rememberInfiniteTransition(label = "christmas_header_motion")
-    val shimmerPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2f * PI.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "header_shimmer"
-    )
-    val driftProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 11000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "header_snow"
-    )
+    val flakes = remember { buildSnowFlakes(count = 16, seedOffset = 17) }
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val pineColor = if (isDark) PineGreenLight.copy(alpha = 0.28f) else PineGreen.copy(alpha = 0.18f)
-        val berryColor = HollyBerryRed.copy(alpha = if (isDark) 0.55f else 0.34f)
-        val starColor = WarmGold.copy(alpha = if (isDark) 0.55f else 0.42f)
+        val pineColor = if (isDark) PineGreen.copy(alpha = 0.72f) else PineGreenLight.copy(alpha = 0.68f)
+        val berryColor = HollyBerryRed.copy(alpha = 0.92f)
+        val starColor = BrightGold
 
-        // Subtle curved garland line along the top edge
+        // Soft warm Bethlehem radial glow behind the centered title
+        val glowCenter = Offset(w * 0.5f, h * 0.34f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    BrightGold.copy(alpha = if (isDark) 0.14f else 0.18f),
+                    BrightGold.copy(alpha = 0.05f),
+                    Color.Transparent
+                ),
+                center = glowCenter,
+                radius = w * 0.42f
+            ),
+            radius = w * 0.42f,
+            center = glowCenter
+        )
+
+        // Static soft ivory & gold snowflakes across velvet crimson header
+        flakes.forEachIndexed { idx, flake ->
+            val pos = Offset(w * flake.x, h * flake.y)
+            val alpha = 0.22f + 0.34f * flake.alpha
+            if (flake.isCrystal || idx % 5 == 0) {
+                drawMiniSnowflake(
+                    center = pos,
+                    radius = (flake.radius * 0.85f).dp.toPx(),
+                    color = if (idx % 2 == 0) SoftIvory.copy(alpha = alpha) else BrightGold.copy(alpha = alpha * 0.85f)
+                )
+            } else {
+                drawCircle(
+                    color = SoftIvory.copy(alpha = alpha * 0.85f),
+                    radius = (flake.radius * 0.58f).dp.toPx(),
+                    center = pos
+                )
+            }
+        }
+
+        // Curved golden fairy-light garland sweeping along the top edge
         val garlandPath = Path().apply {
-            moveTo(0f, h * 0.08f)
-            quadraticTo(w * 0.25f, h * 0.24f, w * 0.5f, h * 0.09f)
-            quadraticTo(w * 0.75f, h * 0.24f, w, h * 0.08f)
+            moveTo(0f, h * 0.07f)
+            quadraticTo(w * 0.25f, h * 0.22f, w * 0.5f, h * 0.08f)
+            quadraticTo(w * 0.75f, h * 0.22f, w, h * 0.07f)
         }
         drawPath(
             path = garlandPath,
-            color = WarmGold.copy(alpha = if (isDark) 0.24f else 0.26f),
-            style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
+            color = WarmGold.copy(alpha = 0.55f),
+            style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round)
         )
 
-        // Warm twinkling lights along the garland curve
-        val lightFractions = listOf(0.10f, 0.22f, 0.35f, 0.65f, 0.78f, 0.90f)
+        // Static warm gold, holly-red, and pine-emerald fairy lights along garland
+        val lightFractions = listOf(0.08f, 0.18f, 0.29f, 0.40f, 0.60f, 0.71f, 0.82f, 0.92f)
         lightFractions.forEachIndexed { idx, frac ->
             val lx = w * frac
             val localT = if (frac < 0.5f) frac * 2f else (1f - frac) * 2f
-            val ly = h * (0.08f + 0.14f * sin(localT * PI.toFloat()))
-            val pulse = 0.4f + 0.6f * ((sin(shimmerPhase * 1.4f + idx * 1.1f) + 1f) * 0.5f)
-            val bulbColor = if (idx % 2 == 0) WarmGold else HollyBerryRed
+            val ly = h * (0.07f + 0.135f * sin(localT * PI.toFloat()))
+            val bulbColor = when (idx % 3) {
+                0 -> BrightGold
+                1 -> ChristmasBulbGlowGreen
+                else -> ChristmasBulbGlowRed
+            }
             drawCircle(
-                color = bulbColor.copy(alpha = (0.14f + 0.22f * pulse) * if (isDark) 1.3f else 1f),
-                radius = 5.dp.toPx(),
+                color = bulbColor.copy(alpha = 0.30f),
+                radius = 6.dp.toPx(),
                 center = Offset(lx, ly)
             )
             drawCircle(
-                color = bulbColor.copy(alpha = (0.35f + 0.40f * pulse)),
-                radius = 2.dp.toPx(),
+                color = bulbColor.copy(alpha = 0.92f),
+                radius = 2.3.dp.toPx(),
                 center = Offset(lx, ly)
+            )
+            drawCircle(
+                color = SoftIvory.copy(alpha = 0.82f),
+                radius = 1.0.dp.toPx(),
+                center = Offset(lx, ly - 0.5.dp.toPx())
             )
         }
 
-        // Holly & pine sprigs tucked neatly in left & right top corners
+        // Lush evergreen holly sprigs with bright berries tucked into top corners
         drawHollySprig(
             origin = Offset(0f, 0f),
             direction = 1f,
-            scale = 1.0f,
+            scale = 1.15f,
             leafColor = pineColor,
             berryColor = berryColor
         )
         drawHollySprig(
             origin = Offset(w, 0f),
             direction = -1f,
-            scale = 1.0f,
+            scale = 1.15f,
             leafColor = pineColor,
             berryColor = berryColor
         )
 
-        // Delicate twinkling star accents flanking the centered app title
-        val leftPulse = 0.4f + 0.6f * ((sin(shimmerPhase) + 1f) * 0.5f)
-        val rightPulse = 0.4f + 0.6f * ((sin(shimmerPhase + 1.8f) + 1f) * 0.5f)
+        // Static gold Bethlehem stars flanking the centered app title
         drawFourPointStar(
-            center = Offset(w * 0.10f, h * 0.44f),
-            outerRadius = 6.dp.toPx() * (0.85f + 0.25f * leftPulse),
-            innerRadius = 1.6.dp.toPx(),
-            color = starColor.copy(alpha = 0.25f + 0.4f * leftPulse)
+            center = Offset(w * 0.085f, h * 0.42f),
+            outerRadius = 7.dp.toPx(),
+            innerRadius = 1.8.dp.toPx(),
+            color = starColor.copy(alpha = 0.88f)
         )
         drawFourPointStar(
-            center = Offset(w * 0.90f, h * 0.44f),
-            outerRadius = 6.dp.toPx() * (0.85f + 0.25f * rightPulse),
-            innerRadius = 1.6.dp.toPx(),
-            color = starColor.copy(alpha = 0.25f + 0.4f * rightPulse)
+            center = Offset(w * 0.915f, h * 0.42f),
+            outerRadius = 7.dp.toPx(),
+            innerRadius = 1.8.dp.toPx(),
+            color = starColor.copy(alpha = 0.88f)
         )
-
-        // Whisper-soft drifting snowflakes
-        flakes.forEach { flake ->
-            val yFrac = (flake.startY + driftProgress * flake.speedFactor) % 1f
-            val xPos = w * flake.startX + sin(driftProgress * 2f * PI.toFloat() + flake.phase) * 6.dp.toPx()
-            val snowColor = if (isDark) {
-                SoftIvory.copy(alpha = 0.16f * flake.baseAlpha)
-            } else {
-                WarmGold.copy(alpha = 0.26f * flake.baseAlpha)
-            }
-            drawCircle(
-                color = snowColor,
-                radius = (flake.radius * 0.65f).dp.toPx(),
-                center = Offset(xPos, h * yFrac)
-            )
-        }
     }
 }
 
@@ -320,74 +282,96 @@ fun ChristmasFooterBackdrop(
     isDark: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val flakes = remember { buildSnowFlakes(count = 8, seedOffset = 31) }
-    val infiniteTransition = rememberInfiniteTransition(label = "christmas_footer_motion")
-    val phase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2f * PI.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "footer_twinkle"
-    )
+    val flakes = remember { buildSnowFlakes(count = 12, seedOffset = 31) }
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val pineColor = if (isDark) PineGreenLight.copy(alpha = 0.26f) else PineGreen.copy(alpha = 0.14f)
-        val berryColor = HollyBerryRed.copy(alpha = if (isDark) 0.48f else 0.26f)
+        val pineAccent = if (isDark) PineGreen.copy(alpha = 0.60f) else PineGreenLight.copy(alpha = 0.56f)
+        val berryColor = HollyBerryRed.copy(alpha = 0.92f)
 
-        // Subtle golden wave line near bottom edge
+        // Subtle golden fairy-light glow behind center footer
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    BrightGold.copy(alpha = 0.14f),
+                    Color.Transparent
+                ),
+                center = Offset(w * 0.5f, h * 0.25f),
+                radius = w * 0.44f
+            ),
+            radius = w * 0.44f,
+            center = Offset(w * 0.5f, h * 0.25f)
+        )
+
+        // Delicate scalloped golden garland near the bottom edge
         val trimPath = Path().apply {
-            moveTo(0f, h * 0.90f)
-            quadraticTo(w * 0.25f, h * 0.72f, w * 0.5f, h * 0.88f)
-            quadraticTo(w * 0.75f, h * 0.72f, w, h * 0.90f)
+            moveTo(0f, h * 0.88f)
+            quadraticTo(w * 0.25f, h * 0.68f, w * 0.5f, h * 0.86f)
+            quadraticTo(w * 0.75f, h * 0.68f, w, h * 0.88f)
         }
         drawPath(
             path = trimPath,
-            color = WarmGold.copy(alpha = if (isDark) 0.18f else 0.22f),
-            style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+            color = WarmGold.copy(alpha = 0.42f),
+            style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
         )
 
-        // Holly corners anchored along bottom left and bottom right
+        // Static warm gold & berry micro-lights along footer curve
+        val lightFractions = listOf(0.14f, 0.32f, 0.50f, 0.68f, 0.86f)
+        lightFractions.forEachIndexed { idx, frac ->
+            val lx = w * frac
+            val localT = if (frac < 0.5f) frac * 2f else (1f - frac) * 2f
+            val ly = h * (0.87f - 0.14f * sin(localT * PI.toFloat()))
+            val bulbColor = if (idx % 2 == 0) BrightGold else ChristmasBulbGlowRed
+            drawCircle(
+                color = bulbColor.copy(alpha = 0.26f),
+                radius = 5.dp.toPx(),
+                center = Offset(lx, ly)
+            )
+            drawCircle(
+                color = bulbColor.copy(alpha = 0.86f),
+                radius = 2.dp.toPx(),
+                center = Offset(lx, ly)
+            )
+        }
+
+        // Holly & bright red berry sprigs anchored along bottom corners
         drawHollySprig(
             origin = Offset(0f, h),
             direction = 1f,
             flipVertical = true,
-            scale = 0.88f,
-            leafColor = pineColor,
+            scale = 1.0f,
+            leafColor = pineAccent,
             berryColor = berryColor
         )
         drawHollySprig(
             origin = Offset(w, h),
             direction = -1f,
             flipVertical = true,
-            scale = 0.88f,
-            leafColor = pineColor,
+            scale = 1.0f,
+            leafColor = pineAccent,
             berryColor = berryColor
         )
 
-        // Gentle twinkling gold specks & mini snowflakes
+        // Static stars & snow specks across the deep pine footer
         flakes.forEachIndexed { idx, flake ->
-            val pulse = 0.35f + 0.65f * ((sin(phase + flake.phase) + 1f) * 0.5f)
-            val center = Offset(w * flake.startX, h * (0.18f + 0.64f * flake.startY))
-            val speckColor = if (isDark) {
-                SoftIvory.copy(alpha = 0.16f * pulse)
+            val center = Offset(w * flake.x, h * (0.14f + 0.66f * flake.y))
+            val speckColor = if (idx % 2 == 0) {
+                SoftIvory.copy(alpha = 0.32f)
             } else {
-                WarmGold.copy(alpha = 0.24f * pulse)
+                BrightGold.copy(alpha = 0.42f)
             }
             if (idx % 3 == 0) {
                 drawFourPointStar(
                     center = center,
-                    outerRadius = 4.2.dp.toPx(),
+                    outerRadius = 4.6.dp.toPx(),
                     innerRadius = 1.2.dp.toPx(),
                     color = speckColor
                 )
             } else {
                 drawCircle(
                     color = speckColor,
-                    radius = 2.dp.toPx(),
+                    radius = 1.9.dp.toPx(),
                     center = center
                 )
             }
@@ -439,8 +423,7 @@ private fun DrawScope.drawCornerPineTree(
     baseY: Float,
     treeWidth: Float,
     treeHeight: Float,
-    color: Color,
-    lightPulse: Float
+    color: Color
 ) {
     val tiers = 3
     for (t in 0 until tiers) {
@@ -458,7 +441,7 @@ private fun DrawScope.drawCornerPineTree(
         drawPath(path = path, color = color)
     }
 
-    // Tiny warm lights on the pine silhouette
+    // Tiny warm static lights on the pine silhouette
     val bulbOffsets = listOf(
         Offset(-treeWidth * 0.16f, -treeHeight * 0.22f),
         Offset(treeWidth * 0.14f, -treeHeight * 0.34f),
@@ -469,10 +452,9 @@ private fun DrawScope.drawCornerPineTree(
         val x = baseCenterX + offset.x
         val y = baseY + offset.y
         if (x in 0f..size.width) {
-            val pulse = 0.4f + 0.6f * ((sin(lightPulse * 1.2f + idx * 1.3f) + 1f) * 0.5f)
             val c = if (idx % 2 == 0) WarmGold else HollyBerryRed
             drawCircle(
-                color = c.copy(alpha = 0.35f + 0.45f * pulse),
+                color = c.copy(alpha = 0.72f),
                 radius = 2.4.dp.toPx(),
                 center = Offset(x, y)
             )

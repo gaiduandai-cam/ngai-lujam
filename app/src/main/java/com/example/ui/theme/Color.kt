@@ -59,3 +59,25 @@ val SepiaReaderBg = Color(0xFFF2E6D0)
 val SepiaReaderSurface = Color(0xFFEBDCC2)
 val SepiaReaderInk = Color(0xFF2E2219)
 val SepiaReaderAccent = Color(0xFF7B1E26)
+
+// Festive Christmas Header & Footer Palette
+val ChristmasHeaderTop = Color(0xFF6E161E)
+val ChristmasHeaderBottom = Color(0xFF470D14)
+val ChristmasHeaderNightTop = Color(0xFF541016)
+val ChristmasHeaderNightBottom = Color(0xFF2E080C)
+
+val ChristmasFooterTop = Color(0xFF1A4632)
+val ChristmasFooterBottom = Color(0xFF0F2B1E)
+val ChristmasFooterNightTop = Color(0xFF143526)
+val ChristmasFooterNightBottom = Color(0xFF0A1E15)
+
+val ChristmasGold = Color(0xFFF0CF82)
+val ChristmasGoldSoft = Color(0xFFE6C27A)
+val ChristmasIvory = Color(0xFFFAF6F0)
+val ChristmasIvoryMuted = Color(0xFFE6D6C7)
+val ChristmasBerry = Color(0xFFE0454A)
+val ChristmasPineLeaf = Color(0xFF2C6B49)
+val ChristmasPineLeafLight = Color(0xFF3E875F)
+val ChristmasBulbGlowRed = Color(0xFFFF6B6E)
+val ChristmasBulbGlowGreen = Color(0xFF5FD38D)
+

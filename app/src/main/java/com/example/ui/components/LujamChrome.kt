@@ -69,6 +69,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -89,6 +90,18 @@ import com.example.data.model.HymnCategory
 import com.example.data.model.ReaderPaperMode
 import com.example.data.model.ReaderSettings
 import com.example.ui.navigation.LujamRoutes
+import com.example.ui.theme.ChristmasFooterBottom
+import com.example.ui.theme.ChristmasFooterNightBottom
+import com.example.ui.theme.ChristmasFooterNightTop
+import com.example.ui.theme.ChristmasFooterTop
+import com.example.ui.theme.ChristmasGold
+import com.example.ui.theme.ChristmasGoldSoft
+import com.example.ui.theme.ChristmasHeaderBottom
+import com.example.ui.theme.ChristmasHeaderNightBottom
+import com.example.ui.theme.ChristmasHeaderNightTop
+import com.example.ui.theme.ChristmasHeaderTop
+import com.example.ui.theme.ChristmasIvory
+import com.example.ui.theme.ChristmasIvoryMuted
 import com.example.ui.theme.CrimsonPrimary
 import com.example.ui.theme.DarkCrimsonPrimary
 import com.example.ui.theme.DarkGold
@@ -191,74 +204,89 @@ fun LujamTopHeaderBar(
         )
     }
 
-    val headerBg = MaterialTheme.colorScheme.surfaceContainerLow
-    val isDarkHeader = headerBg.luminance() < 0.4f
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.4f
+    val headerBrush = Brush.verticalGradient(
+        colors = if (isDarkTheme) {
+            listOf(ChristmasHeaderNightTop, ChristmasHeaderNightBottom)
+        } else {
+            listOf(ChristmasHeaderTop, ChristmasHeaderBottom)
+        }
+    )
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = headerBg,
-        tonalElevation = 1.dp
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(headerBrush)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            ChristmasHeaderBackdrop(
-                isDark = isDarkHeader,
-                modifier = Modifier.matchParentSize()
-            )
+        ChristmasHeaderBackdrop(
+            isDark = isDarkTheme,
+            modifier = Modifier.matchParentSize()
+        )
 
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+        ) {
+            // Centered App Title Top Bar
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
+                    .padding(horizontal = 28.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
-                // Centered App Title Top Bar
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_full_title),
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("top_bar_app_title")
-                    )
-                }
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                Text(
+                    text = stringResource(R.string.app_full_title),
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = ChristmasGold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("top_bar_app_title")
                 )
+            }
 
-                // Header Navigation Bar: Home | Index | Save | Support | About
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = ChristmasGoldSoft.copy(alpha = 0.40f)
+            )
+
+            // Header Navigation Bar: Home | Index | Save | Support | About
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .widthIn(max = 760.dp)
-                        .padding(horizontal = 4.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     items.forEach { item ->
                         val selected = currentRoute == item.route
                         val containerColor = if (selected) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            ChristmasGoldSoft.copy(alpha = 0.24f)
                         } else {
                             Color.Transparent
                         }
-                        val contentColor = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
+                        val borderStroke = if (selected) {
+                            BorderStroke(1.dp, ChristmasGoldSoft.copy(alpha = 0.60f))
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            null
+                        }
+                        val iconTint = if (selected) {
+                            ChristmasIvory
+                        } else {
+                            ChristmasIvoryMuted.copy(alpha = 0.88f)
+                        }
+                        val labelColor = if (selected) {
+                            ChristmasGold
+                        } else {
+                            ChristmasIvoryMuted.copy(alpha = 0.88f)
                         }
 
                         Surface(
@@ -268,7 +296,8 @@ fun LujamTopHeaderBar(
                                 .clickable { onSelectRoute(item.route) }
                                 .testTag("nav_tab_${item.route}"),
                             shape = RoundedCornerShape(12.dp),
-                            color = containerColor
+                            color = containerColor,
+                            border = borderStroke
                         ) {
                             Column(
                                 modifier = Modifier
@@ -281,16 +310,16 @@ fun LujamTopHeaderBar(
                                 Icon(
                                     imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
                                     contentDescription = stringResource(item.labelRes),
-                                    tint = contentColor,
+                                    tint = iconTint,
                                     modifier = Modifier.size(19.dp)
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = stringResource(item.labelRes),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                     ),
-                                    color = contentColor,
+                                    color = labelColor,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -302,10 +331,9 @@ fun LujamTopHeaderBar(
             }
 
             HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant
+                thickness = 1.5.dp,
+                color = ChristmasGoldSoft.copy(alpha = 0.62f)
             )
-        }
         }
     }
 }
@@ -327,42 +355,50 @@ fun SongSequenceFooterBar(
     val canGoLast = lastHymn != null && currentHymn != null && lastHymn.id != currentHymn.id
 
     val isDarkFooter = palette.surface.luminance() < 0.4f
+    val footerBrush = Brush.verticalGradient(
+        colors = if (isDarkFooter) {
+            listOf(ChristmasFooterNightTop, ChristmasFooterNightBottom)
+        } else {
+            listOf(ChristmasFooterTop, ChristmasFooterBottom)
+        }
+    )
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = palette.surface,
-        tonalElevation = 2.dp
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(footerBrush)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            ChristmasFooterBackdrop(
-                isDark = isDarkFooter,
-                modifier = Modifier.matchParentSize()
-            )
+        ChristmasFooterBackdrop(
+            isDark = isDarkFooter,
+            modifier = Modifier.matchParentSize()
+        )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+        ) {
+            HorizontalDivider(
+                thickness = 1.5.dp,
+                color = ChristmasGoldSoft.copy(alpha = 0.62f)
+            )
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                HorizontalDivider(thickness = 1.dp, color = palette.divider)
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 760.dp)
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .widthIn(max = 760.dp)
-                            .padding(horizontal = 6.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
                     FooterNavButton(
                         icon = Icons.Filled.FirstPage,
                         label = stringResource(R.string.first_hymn),
                         numberBadge = firstHymn?.let { "#${it.number}" },
                         enabled = canGoFirst,
-                        palette = palette,
                         contentDescription = stringResource(R.string.cd_first_song),
                         onClick = { firstHymn?.let { onNavigateToHymn(it.id) } },
                         modifier = Modifier
@@ -374,7 +410,6 @@ fun SongSequenceFooterBar(
                         label = stringResource(R.string.previous_hymn),
                         numberBadge = previousHymn?.let { "#${it.number}" },
                         enabled = canGoPrevious,
-                        palette = palette,
                         contentDescription = stringResource(R.string.previous_hymn),
                         onClick = { previousHymn?.let { onNavigateToHymn(it.id) } },
                         modifier = Modifier
@@ -386,7 +421,6 @@ fun SongSequenceFooterBar(
                         label = stringResource(R.string.next_hymn),
                         numberBadge = nextHymn?.let { "#${it.number}" },
                         enabled = canGoNext,
-                        palette = palette,
                         contentDescription = stringResource(R.string.next_hymn),
                         onClick = { nextHymn?.let { onNavigateToHymn(it.id) } },
                         modifier = Modifier
@@ -398,7 +432,6 @@ fun SongSequenceFooterBar(
                         label = stringResource(R.string.last_hymn),
                         numberBadge = lastHymn?.let { "#${it.number}" },
                         enabled = canGoLast,
-                        palette = palette,
                         contentDescription = stringResource(R.string.cd_last_song),
                         onClick = { lastHymn?.let { onNavigateToHymn(it.id) } },
                         modifier = Modifier
@@ -407,7 +440,6 @@ fun SongSequenceFooterBar(
                     )
                 }
             }
-        }
         }
     }
 }
@@ -418,13 +450,12 @@ private fun FooterNavButton(
     label: String,
     numberBadge: String?,
     enabled: Boolean,
-    palette: ReaderPalette,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tint = if (enabled) palette.ink else palette.mutedInk.copy(alpha = 0.35f)
-    val badgeColor = if (enabled) palette.accent else palette.mutedInk.copy(alpha = 0.35f)
+    val tint = if (enabled) ChristmasIvory else ChristmasIvory.copy(alpha = 0.34f)
+    val badgeColor = if (enabled) ChristmasGold else ChristmasIvory.copy(alpha = 0.34f)
 
     Surface(
         modifier = modifier

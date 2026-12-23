@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,13 +46,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.HymnEntity
 import com.example.data.model.HymnCategory
+import com.example.ui.components.ChristmasHeaderBackdrop
+import com.example.ui.theme.ChristmasGold
+import com.example.ui.theme.ChristmasGoldSoft
+import com.example.ui.theme.ChristmasHeaderBottom
+import com.example.ui.theme.ChristmasHeaderNightBottom
+import com.example.ui.theme.ChristmasHeaderNightTop
+import com.example.ui.theme.ChristmasHeaderTop
+import com.example.ui.theme.ChristmasIvory
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -107,48 +121,77 @@ fun HymnEditorScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.minimumInteractiveComponentSize()
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
-                        )
-                    }
-                },
-                title = {
-                    Text(
-                        text = if (isEditing) {
-                            stringResource(R.string.edit_hymn)
-                        } else {
-                            stringResource(R.string.add_hymn)
-                        },
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                actions = {
-                    if (isEditing) {
-                        IconButton(
-                            onClick = { showDeleteConfirm = true },
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("delete_hymn_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Delete,
-                                contentDescription = stringResource(R.string.delete),
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
+            val isDark = MaterialTheme.colorScheme.background.luminance() < 0.4f
+            val headerBrush = Brush.verticalGradient(
+                colors = if (isDark) {
+                    listOf(ChristmasHeaderNightTop, ChristmasHeaderNightBottom)
+                } else {
+                    listOf(ChristmasHeaderTop, ChristmasHeaderBottom)
                 }
             )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(headerBrush)
+            ) {
+                ChristmasHeaderBackdrop(
+                    isDark = isDark,
+                    modifier = Modifier.matchParentSize()
+                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            titleContentColor = ChristmasGold,
+                            navigationIconContentColor = ChristmasIvory,
+                            actionIconContentColor = ChristmasIvory
+                        ),
+                        navigationIcon = {
+                            IconButton(
+                                onClick = onBack,
+                                modifier = Modifier.minimumInteractiveComponentSize()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.cd_back)
+                                )
+                            }
+                        },
+                        title = {
+                            Text(
+                                text = if (isEditing) {
+                                    stringResource(R.string.edit_hymn)
+                                } else {
+                                    stringResource(R.string.add_hymn)
+                                },
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        },
+                        actions = {
+                            if (isEditing) {
+                                IconButton(
+                                    onClick = { showDeleteConfirm = true },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("delete_hymn_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = stringResource(R.string.delete),
+                                        tint = ChristmasGoldSoft
+                                    )
+                                }
+                            }
+                        }
+                    )
+                    HorizontalDivider(
+                        thickness = 1.5.dp,
+                        color = ChristmasGoldSoft.copy(alpha = 0.62f)
+                    )
+                }
+            }
         }
     ) { innerPadding ->
         Box(
